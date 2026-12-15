@@ -1,6 +1,6 @@
 # RepairWise Project Log
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## Current branch: `feature/ui-working-v4`
 
@@ -8,7 +8,7 @@ This branch is based on the repository's `main` branch. Work here does not modif
 
 ## Member 1 — Android frontend
 
-### Local UI follow-up (not yet built or pushed)
+### UI follow-up (included in the feature branch; not yet rebuilt or verified)
 
 - Removed the Home bottom navigation items that implied working History, Learn, and Profile features.
 - Added a camera capture option using a scoped FileProvider URI under app cache, alongside gallery/photo-picker selection. Added the matching provider and cache-only path configuration.
@@ -18,7 +18,7 @@ This branch is based on the repository's `main` branch. Work here does not modif
 - Updated the root README with these URL instructions and reiterated that backend secrets do not belong in the APK.
 - Added adaptive launcher icon resources, wired them in the Android manifest, and added the matching concept image under `design/`.
 
-These local UI changes have not been rebuilt or tested yet. The updated Android source is not verified compilable until a Gradle build succeeds.
+These UI changes are included in the current `feature/ui-working-v4` branch (last previously pushed commits: `930da6a` and `379f843`). They have not been rebuilt or tested since those changes, so the updated Android source is not verified compilable until a Gradle build succeeds. No push was performed for this handoff update.
 
 ### Completed in source
 
