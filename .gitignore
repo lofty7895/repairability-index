@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+backend/.env
+backend/.postgres-data/
+backend/postgres.log
+backend/uploads/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.kotlin/
+android/.gradle-bootstrap/
+
+# IDEs
+.idea/
+*.iml
+
+# Local fallback artifact (keep at the project root, out of source branch)
+RepairWise-v3.0.apk
+
