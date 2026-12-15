@@ -13,6 +13,8 @@ cd repairability-index
 
 Open `android/` in Android Studio and let Gradle sync. Use Android Studio's emulator or a connected device to run the `app` configuration. The Android source uses `https://YOUR-BACKEND-API-HOST/` as a placeholder until the backend URL is supplied. For an emulator with the backend running on the same computer, set `REPAIRWISE_API_BASE_URL` to `http://10.0.2.2:8000/`.
 
+The Android project includes adaptive launcher icons; the source concept image is in `design/repairwise-app-logo-concept.png`.
+
 For a phone or hosted backend, set the reachable API base URL when building/running Gradle:
 
 ```powershell

@@ -16,6 +16,7 @@ This branch is based on the repository's `main` branch. Work here does not modif
 - Removed the purchase-year field from the product form; the current client submission sends `purchase_year` as null. Result/export text omits or labels a missing year honestly.
 - Changed the Android default API URL to an explicit HTTPS placeholder. Set `REPAIRWISE_API_BASE_URL` at build time to the actual emulator, LAN, or hosted API address before running the flow.
 - Updated the root README with these URL instructions and reiterated that backend secrets do not belong in the APK.
+- Added adaptive launcher icon resources, wired them in the Android manifest, and added the matching concept image under `design/`.
 
 These local UI changes have not been rebuilt or tested yet. The updated Android source is not verified compilable until a Gradle build succeeds.
 
