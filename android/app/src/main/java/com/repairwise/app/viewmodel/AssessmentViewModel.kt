@@ -19,7 +19,6 @@ data class AssessmentUiState(
     val category: String = "smartphone",
     val brand: String = "",
     val modelName: String = "",
-    val purchaseYear: String = "",
     val searchText: String = "",
     val products: List<ProductSummary> = emptyList(),
     val selectedProductId: String? = null,
@@ -45,15 +44,17 @@ class AssessmentViewModel(application: Application) : AndroidViewModel(applicati
 
     fun setBrand(brand: String) = mutableState.update { it.copy(brand = brand, selectedProductId = null) }
     fun setModelName(model: String) = mutableState.update { it.copy(modelName = model, selectedProductId = null) }
-    fun setPurchaseYear(year: String) = mutableState.update { it.copy(purchaseYear = year.filter(Char::isDigit).take(4)) }
     fun setSearchText(value: String) = mutableState.update { it.copy(searchText = value, error = null) }
     fun setImage(uri: Uri?) = mutableState.update { it.copy(imageUri = uri, error = null) }
+    fun showError(message: String) = mutableState.update { it.copy(error = message) }
     fun setDescription(value: String) = mutableState.update { it.copy(description = value.take(1000)) }
 
     fun toggleSymptom(code: String) = mutableState.update { current ->
         val next = if (code in current.symptoms) current.symptoms - code else current.symptoms + code
         current.copy(symptoms = next.take(12).toSet())
     }
+
+    fun setSymptoms(codes: Set<String>) = mutableState.update { it.copy(symptoms = codes) }
 
     fun selectProduct(product: ProductSummary) {
         mutableState.update {
@@ -103,7 +104,7 @@ class AssessmentViewModel(application: Application) : AndroidViewModel(applicati
                     brand = current.brand,
                     modelName = current.modelName,
                     productId = current.selectedProductId,
-                    purchaseYear = current.purchaseYear,
+                    purchaseYear = null,
                     symptoms = current.symptoms.toList(),
                     description = current.description,
                 )

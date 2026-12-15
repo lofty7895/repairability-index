@@ -8,6 +8,17 @@ This branch is based on the repository's `main` branch. Work here does not modif
 
 ## Member 1 — Android frontend
 
+### Local UI follow-up (not yet built or pushed)
+
+- Removed the Home bottom navigation items that implied working History, Learn, and Profile features.
+- Added a camera capture option using a scoped FileProvider URI under app cache, alongside gallery/photo-picker selection. Added the matching provider and cache-only path configuration.
+- Added Select all / Clear all symptom actions, made symptom cards taller for wrapping labels, and improved evidence details in results.
+- Removed the purchase-year field from the product form; the current client submission sends `purchase_year` as null. Result/export text omits or labels a missing year honestly.
+- Changed the Android default API URL to an explicit HTTPS placeholder. Set `REPAIRWISE_API_BASE_URL` at build time to the actual emulator, LAN, or hosted API address before running the flow.
+- Updated the root README with these URL instructions and reiterated that backend secrets do not belong in the APK.
+
+These local UI changes have not been rebuilt or tested yet. The updated Android source is not verified compilable until a Gradle build succeeds.
+
 ### Completed in source
 
 - Native Kotlin/Jetpack Compose app with Home, product selection, photo/symptom entry, loading, and assessment result screens.
@@ -23,6 +34,8 @@ This branch is based on the repository's `main` branch. Work here does not modif
 - The guide's Member 1 checklist asks for a release APK and a complete end-to-end assessment; these are not verified as complete.
 
 ## Member 2 — Backend and database
+
+No backend source files have changed in this local UI follow-up. Backend setup/verification status below is unchanged.
 
 ### Implemented in source
 

@@ -4,7 +4,7 @@ Updated: 2026-12-15
 
 ## Current task and delivery
 
-Source work is being prepared on GitHub branch `feature/ui-working-v4`, based on `main`. Keep all new commits on that feature branch; do not modify `main`.
+The laptop checkout is on branch `feature/ui-working-v4`, based on remote `main`. Do not modify `main`. The current local UI follow-up has not yet been committed or pushed.
 
 V3 UI implementation and debug APK build are complete. The four references map to the existing **Home**, **product selection** (Device Details), **assessment result**, and **photo and symptoms** screens. Keep the assessment flow/API integration and honest missing-data behavior. The app version is `3.0` (code `2`). The installable debug APK is `D:\Coding\RepairWise_Project\RepairWise-v3.0.apk` (20,199,144 bytes; about 19.3 MiB).
 
@@ -19,6 +19,8 @@ V3 UI implementation and debug APK build are complete. The four references map t
 - Backend routes, schemas, SQLAlchemy models, initial migration, scoring/economics/sustainability/CV services, and existing tests are present. Product data may be empty and Roboflow is unconfigured.
 - The local machine has PostgreSQL 19 and Python 3.13, but backend migrations/tests were blocked by Windows Application Control rejecting native Python extension modules in both the project venv and the Python Store user package folder. No Windows security setting was changed. A local development cluster was created under ignored `backend\.postgres-data` on `127.0.0.1:5433`; its trust authentication is local-development-only.
 - Member 1's frontend source and Member 2's backend source are largely implemented, but the app-to-backend assessment round trip is not verified. History/Learn/Profile navigation labels do not represent working features. See `PROJECT_LOG.md` for the checklist and remaining work.
+- Current local frontend edits: removed the nonfunctional Home bottom nav; added camera capture through a cache-scoped FileProvider; added symptom Select all/Clear all and longer cards; expanded evidence details; removed purchase-year entry and send null for that field; changed the default API base URL to an HTTPS placeholder. The root README now explains selecting the real backend URL. No backend files changed in this UI follow-up.
+- These latest frontend edits have not been built or verified. Do not copy a new APK over the saved V3 fallback unless the user explicitly requests a build.
 
 ## Local Android build tools
 
@@ -40,9 +42,9 @@ $env:ANDROID_HOME = 'C:\Users\dalal\AppData\Local\Android\Sdk'
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 & '.\.gradle-bootstrap\gradle-8.13\bin\gradle.bat' assembleDebug --no-daemon --console=plain
 if ($LASTEXITCODE -ne 0) { throw 'Android APK build failed' }
-Copy-Item '.\app\build\outputs\apk\debug\app-debug.apk' 'D:\Coding\RepairWise_Project\RepairWise-v3.0.apk' -Force
-Get-Item 'D:\Coding\RepairWise_Project\RepairWise-v3.0.apk' | Select-Object FullName, Length
 ```
+
+The build output is `android\app\build\outputs\apk\debug\app-debug.apk`. Keep the project-root V3 fallback APK untouched unless the user explicitly asks to replace it.
 
 ## Build verification and limits
 

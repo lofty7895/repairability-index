@@ -5,8 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Replace this placeholder through -PREPAIRWISE_API_BASE_URL when the backend URL is available.
 val backendUrl = providers.gradleProperty("REPAIRWISE_API_BASE_URL")
-    .orElse("http://10.0.2.2:8000/")
+    .orElse("https://YOUR-BACKEND-API-HOST/")
     .get()
 
 android {

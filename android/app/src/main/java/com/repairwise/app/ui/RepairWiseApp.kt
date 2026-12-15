@@ -45,7 +45,7 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Balance
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -57,12 +57,8 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
@@ -86,6 +82,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -114,6 +111,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
@@ -128,6 +126,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
+import java.io.File
 import java.util.Locale
 
 private object Screen {
@@ -208,9 +207,6 @@ fun RepairWiseApp(viewModel: AssessmentViewModel) {
                 )
             }
         },
-        bottomBar = {
-            if (route == Screen.Home) HomeBottomNavigation()
-        },
         containerColor = MaterialTheme.colorScheme.background,
     ) { insets ->
         NavHost(
@@ -243,7 +239,6 @@ fun RepairWiseApp(viewModel: AssessmentViewModel) {
                     onCategory = viewModel::setCategory,
                     onBrand = viewModel::setBrand,
                     onModel = viewModel::setModelName,
-                    onYear = viewModel::setPurchaseYear,
                     onSearch = viewModel::setSearchText,
                     onSearchSubmit = viewModel::searchProducts,
                     onSelect = viewModel::selectProduct,
@@ -453,32 +448,6 @@ private fun HomeBenefitCard(title: String, description: String, icon: androidx.c
 }
 
 @Composable
-private fun HomeBottomNavigation() {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(42.dp),
-        color = Color(0xFFFFFEFC),
-        shadowElevation = 7.dp,
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            listOf(
-                Triple("Home", Icons.Default.Home, true),
-                Triple("History", Icons.Default.History, false),
-                Triple("Learn", Icons.Default.MenuBook, false),
-                Triple("Profile", Icons.Default.PersonOutline, false),
-            ).forEach { (label, icon, selected) ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Surface(shape = CircleShape, color = if (selected) Color(0xFFE2F4D0) else Color.Transparent, modifier = Modifier.fillMaxWidth(0.9f).height(28.dp)) {
-                        Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF146331) else Muted, modifier = Modifier.size(23.dp)) }
-                    }
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) Color(0xFF146331) else Muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun HeroPhoneIllustration(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val scale = size.width / 172f
@@ -617,7 +586,6 @@ private fun ProductScreen(
     onCategory: (String) -> Unit,
     onBrand: (String) -> Unit,
     onModel: (String) -> Unit,
-    onYear: (String) -> Unit,
     onSearch: (String) -> Unit,
     onSearchSubmit: () -> Unit,
     onSelect: (ProductSummary) -> Unit,
@@ -685,18 +653,6 @@ private fun ProductScreen(
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White),
                 )
 
-                ProductStepTitle("4", "Purchase Year (Approx.)")
-                OutlinedTextField(
-                    value = state.purchaseYear,
-                    onValueChange = onYear,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Enter year, if known") },
-                    leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Muted) },
-                    trailingIcon = { Icon(Icons.Default.ExpandMore, contentDescription = null, tint = Muted) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(17.dp),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White),
-                )
             }
         }
 
@@ -864,9 +820,23 @@ private fun ProductResultRow(product: ProductSummary, onClick: () -> Unit) {
 
 @Composable
 private fun DetailsScreen(state: AssessmentUiState, viewModel: AssessmentViewModel, onBack: () -> Unit, onContinue: () -> Unit) {
+    val context = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = viewModel::setImage,
+    )
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    val cameraCapture = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { captured ->
+            val uri = pendingCameraUri
+            if (captured && uri != null) {
+                viewModel.setImage(uri)
+            } else if (uri != null) {
+                runCatching { context.contentResolver.delete(uri, null, null) }
+            }
+            pendingCameraUri = null
+        },
     )
     val symptomChoices = listOf(
         Triple("screen_cracked", "Cracked Screen", Icons.Default.Smartphone),
@@ -899,7 +869,7 @@ private fun DetailsScreen(state: AssessmentUiState, viewModel: AssessmentViewMod
                 ProductStepTitle("1", "Upload Device Photo")
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        modifier = Modifier.weight(1.35f).height(142.dp).clickable {
+                        modifier = Modifier.weight(1.35f).height(170.dp).clickable {
                             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         },
                         shape = RoundedCornerShape(20.dp),
@@ -912,15 +882,44 @@ private fun DetailsScreen(state: AssessmentUiState, viewModel: AssessmentViewMod
                             Text("Choose a clear photo", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             Text("from your gallery or files", style = MaterialTheme.typography.labelMedium, color = Muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             Spacer(Modifier.height(8.dp))
-                            Surface(shape = CircleShape, color = Color(0xFFE2F4D5), modifier = Modifier.height(34.dp)) {
-                                Row(Modifier.padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = DeepGreen, modifier = Modifier.size(17.dp))
-                                    Text("Select Photo", color = DeepGreen, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(
+                                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                    modifier = Modifier.weight(1f).height(38.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                ) {
+                                    Icon(Icons.Default.AddAPhoto, contentDescription = "Choose photo from gallery", modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Gallery", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            val directory = File(context.cacheDir, "camera_photos").apply { mkdirs() }
+                                            val photoFile = File.createTempFile("repairwise_", ".jpg", directory)
+                                            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                                        }.onSuccess { uri ->
+                                            pendingCameraUri = uri
+                                            runCatching { cameraCapture.launch(uri) }.onFailure { error ->
+                                                pendingCameraUri = null
+                                                runCatching { context.contentResolver.delete(uri, null, null) }
+                                                viewModel.showError(error.message ?: "Could not open the camera.")
+                                            }
+                                        }.onFailure { error ->
+                                            viewModel.showError(error.message ?: "Could not open the camera.")
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f).height(38.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                ) {
+                                    Icon(Icons.Default.CameraAlt, contentDescription = "Take photo with camera", modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Camera", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                 }
                             }
                         }
                     }
-                    Surface(shape = RoundedCornerShape(20.dp), color = PaleMint, modifier = Modifier.weight(0.95f).height(142.dp)) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = PaleMint, modifier = Modifier.weight(0.95f).height(170.dp)) {
                         Box {
                             if (state.imageUri != null) {
                                 coil3.compose.AsyncImage(
@@ -953,9 +952,19 @@ private fun DetailsScreen(state: AssessmentUiState, viewModel: AssessmentViewMod
 
         Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(27.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    ProductStepTitle("2", "Select Observed Symptoms")
-                    Text("Select all that apply", style = MaterialTheme.typography.labelSmall, color = Muted, maxLines = 1)
+                val allSymptomsSelected = state.symptoms.containsAll(symptomChoices.map { it.first })
+                ProductStepTitle("2", "Select Observed Symptoms")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(
+                        onClick = {
+                            viewModel.setSymptoms(
+                                if (allSymptomsSelected) emptySet() else symptomChoices.map { it.first }.toSet(),
+                            )
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                    ) {
+                        Text(if (allSymptomsSelected) "Clear all" else "Select all", maxLines = 1)
+                    }
                 }
                 symptomChoices.chunked(3).forEach { rowChoices ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1006,7 +1015,7 @@ private fun SymptomCard(label: String, selected: Boolean, icon: androidx.compose
         label = "symptom border",
     )
     Surface(
-        modifier = modifier.height(72.dp).clickable(onClick = onClick).animateContentSize(),
+        modifier = modifier.height(84.dp).clickable(onClick = onClick).animateContentSize(),
         shape = RoundedCornerShape(17.dp),
         color = container,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, border),
@@ -1020,7 +1029,14 @@ private fun SymptomCard(label: String, selected: Boolean, icon: androidx.compose
                 Box(contentAlignment = Alignment.Center) { if (selected) Icon(Icons.Default.Check, contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(15.dp)) }
             }
             Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF175B35) else Ink, modifier = Modifier.size(18.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                label,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 3,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
         }
     }
 }
@@ -1124,7 +1140,11 @@ private fun ResultScreen(response: AssessmentResponse, imageUri: Uri?, onBack: (
                 repairability.evidence.forEach { item ->
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("${item.dimension.replace('_', ' ').replaceFirstChar { it.uppercase() }} · ${item.claim}", style = MaterialTheme.typography.bodySmall, color = Ink)
-                        Text("${item.sourceNameOrUrl()} · checked ${item.checkedAt ?: "date unavailable"}", style = MaterialTheme.typography.labelSmall, color = Muted)
+                        Text(
+                            "${item.sourceNameOrUrl()} · source date ${item.sourceDate ?: "unavailable"} · checked ${item.checkedAt ?: "unavailable"} · ${item.confidence} confidence · ${item.evidenceType.replace('_', ' ')}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Muted,
+                        )
                     }
                 }
             }
@@ -1202,7 +1222,14 @@ private fun ResultProductCard(productName: String, response: AssessmentResponse,
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(productName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("${response.product.category.replaceFirstChar { it.uppercase() }} · ${response.product.purchaseYear ?: "Year unavailable"}", style = MaterialTheme.typography.bodySmall, color = Muted)
+                Text(
+                    listOfNotNull(
+                        response.product.category.replaceFirstChar { it.uppercase() },
+                        response.product.purchaseYear?.toString(),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                )
                 Text("Assessment ${response.assessmentId.take(8)}", style = MaterialTheme.typography.labelSmall, color = Muted)
             }
             Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFF0F8E9), modifier = Modifier.width(112.dp)) {

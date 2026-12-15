@@ -11,16 +11,18 @@ cd repairability-index
 
 ## Android frontend
 
-Open `android/` in Android Studio and let Gradle sync. Use Android Studio's emulator or a connected device to run the `app` configuration. The default API address, `http://10.0.2.2:8000/`, is for an Android emulator with the backend running on the same computer.
+Open `android/` in Android Studio and let Gradle sync. Use Android Studio's emulator or a connected device to run the `app` configuration. The Android source uses `https://YOUR-BACKEND-API-HOST/` as a placeholder until the backend URL is supplied. For an emulator with the backend running on the same computer, set `REPAIRWISE_API_BASE_URL` to `http://10.0.2.2:8000/`.
 
-For a phone or hosted backend, set the reachable API URL when building/running Gradle:
+For a phone or hosted backend, set the reachable API base URL when building/running Gradle:
 
 ```powershell
 cd android
-.\gradlew.bat assembleDebug -PREPAIRWISE_API_BASE_URL=https://YOUR-API-HOST/
+.\gradlew.bat assembleDebug -PREPAIRWISE_API_BASE_URL=https://YOUR-BACKEND-API-HOST/
 ```
 
 For a local phone test, use the computer's LAN address and HTTP only on a trusted development network. A hosted backend should use HTTPS. The checked-in V3 fallback APK is intentionally not included in this branch.
+
+The current API contract does not require an Android API key. Keep CV and database credentials on the backend; do not add them to the Android app.
 
 ## FastAPI backend
 

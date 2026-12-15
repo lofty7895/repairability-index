@@ -35,7 +35,7 @@ class AssessmentRepository(private val context: Context) {
         brand: String,
         modelName: String,
         productId: String?,
-        purchaseYear: String,
+        purchaseYear: String?,
         symptoms: List<String>,
         description: String,
     ): AssessmentResponse {
@@ -47,7 +47,7 @@ class AssessmentRepository(private val context: Context) {
                 body = imageFile.asRequestBody("image/jpeg".toMediaType()),
             )
             fun form(value: String) = value.toRequestBody("text/plain".toMediaType())
-            val yearBody = purchaseYear.toIntOrNull()?.let { form(it.toString()) }
+            val yearBody = purchaseYear?.toIntOrNull()?.let { form(it.toString()) }
             val symptomBody = json.encodeToString(SymptomsPayload(symptoms, description.ifBlank { null }))
                 .toRequestBody("application/json".toMediaType())
             return api.createAssessment(
