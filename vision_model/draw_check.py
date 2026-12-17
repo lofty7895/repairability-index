@@ -31,9 +31,10 @@ async def check_one(path: str) -> str:
         x1, y1 = x0 + b["width"] * w, y0 + b["height"] * h
         draw.rectangle([x0, y0, x1, y1], outline="red", width=max(3, w // 200))
         draw.text((x0 + 5, y0 + 5), f"{det['confidence']:.2f}", fill="red")
-    os.makedirs("outputs", exist_ok=True)
+    output_dir = os.path.join("outputs", "model-evaluation", "v6")
+    os.makedirs(output_dir, exist_ok=True)
     stem, ext = os.path.splitext(os.path.basename(path))
-    out = os.path.join("outputs", f"{stem}_check{ext or '.jpg'}")
+    out = os.path.join(output_dir, f"{stem}_check{ext or '.jpg'}")
     img.save(out)
     print(f"{os.path.basename(path)}: {result['status']} ({len(result['detections'])} box) -> {out}")
     return result["status"]
