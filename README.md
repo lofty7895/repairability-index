@@ -127,14 +127,6 @@ npm run dev
 
 Open the local URL displayed by Vite in your browser.
 
-## 🔐 Environment Configuration
-
-API credentials must be configured locally.
-
-Never commit actual API keys, passwords, or secret credentials to the repository.
-
-Use environment variable placeholders in `.env.example` and provide your own credentials locally.
-
 ## 🌍 Our Impact
 - Encouraging repair over unnecessary replacement.
 - Helping users discover repair options.
