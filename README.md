@@ -126,28 +126,3 @@ npm run dev
 ```
 
 Open the local URL displayed by Vite in your browser.
-
-## 🔐 Environment Configuration
-
-API credentials must be configured locally.
-
-Never commit actual API keys, passwords, or secret credentials to the repository.
-
-Use environment variable placeholders in `.env.example` and provide your own credentials locally.
-
-## 🌍 Our Impact
-- Encouraging repair over unnecessary replacement.
-- Helping users discover repair options.
-- Improving access to replacement parts.
-- Supporting the reduction of electronic waste.
-- Promoting informed consumer decisions.
-
-## 🎯 Vision
-
-We envision a future where repairing an electronic product is as accessible and convenient as buying a new one.
-
-**RepairWise — Repair More. Waste Less.**
-
----
-
-*Developed as a hackathon project focused on sustainability, accessibility, and responsible technology consumption.*
