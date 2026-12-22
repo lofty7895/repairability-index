@@ -1,0 +1,12 @@
+# Local environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.android.example
+
+# Generated files and local backend data
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+repairwise_backend/repairwise.db
+repairwise_backend/storage/uploads/

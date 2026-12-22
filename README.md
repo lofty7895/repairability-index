@@ -87,7 +87,7 @@ cd repairability-index
 Navigate to the backend directory:
 
 ```bash
-cd backend
+cd repairwise_backend
 python -m venv venv
 ```
 
@@ -120,7 +120,7 @@ API documentation: `http://localhost:8000/docs`.
 Open another terminal and navigate to the frontend directory:
 
 ```bash
-cd frontend
+cd repairwise_frontend
 npm install
 npm run dev
 ```

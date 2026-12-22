@@ -1,0 +1,9 @@
+.env
+.env.local
+.env.android
+node_modules/
+dist/
+dist-ssr/
+*.local
+.forge-backup/
+*.tsbuildinfo

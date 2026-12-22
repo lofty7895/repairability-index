@@ -1,12 +1,13 @@
 # RepairWise Frontend
 
-A React + Vite frontend for the RepairWise FastAPI backend.
+React, TypeScript, and Vite frontend for the RepairWise API.
 
-## Requirements
-- Node.js 20 or newer
-- The RepairWise backend running locally at `http://127.0.0.1:8000`
+## Run locally
 
-## Setup (Windows PowerShell)
+Requirements: Node.js 20 or newer and the RepairWise backend running on port 8000.
+
+From the repository root, run:
+
 ```powershell
 cd repairwise_frontend
 npm install
@@ -14,28 +15,6 @@ copy .env.example .env
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+Vite prints the local URL, normally `http://127.0.0.1:5173`. The API base URL defaults to `http://localhost:8000` and can be changed in the local `.env` file.
 
-## Backend connection
-The API base URL is configured in `.env`:
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-Keep the backend terminal open while using the frontend.
-
-## Features
-- Overview dashboard and backend health check
-- Product assessment with image upload and product details
-- Assessment report with robust display of returned CV and AI data
-- Parts marketplace search
-- Nearby repair shop search using browser geolocation or manually entered coordinates
-- Assessment history stored in browser localStorage
-- Responsive desktop and mobile layout
-
-## Notes
-- The app does not invent scores, detections, prices, parts, or repair shops.
-- If the backend does not return a numeric score, the report displays "Awaiting score".
-- Assessment history is stored in this browser. The backend currently exposes individual assessment retrieval, but no list-all endpoint.
-- The published frontend cannot use your local computer's backend from a judge's device. For a local demo, run both on the same computer. For remote judging, the backend needs a reachable HTTPS deployment and the frontend API URL must be updated.
-- Google Places and SerpAPI provider errors are surfaced as user-friendly notices. They do not prevent the assessment UI from loading.
+Keep backend API keys in the backend environment, never in frontend files or committed source.
